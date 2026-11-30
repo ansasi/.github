@@ -58,7 +58,7 @@ Images on GHCR, Quay and other registries (Helm charts stored as OCI images too)
 
 Renovate's own rules still decide whether a PR may be automerged at all: majors, 0.x minors, date versions, most database minors and any repository rule with `automerge: false` stay PRs for review. For the rest, Renovate merges only when every check is green, so they wait those 7 days ([Undated images](https://github.com/ansasi/renovate-config#undated-images)). On the PRs left for review, the status says when their week is up.
 
-If the step fails, the job stops before Renovate runs, so no PR is merged without the status. The step uses the same app token as Renovate (*Commit statuses: write*).
+If the step fails, the job stops before Renovate runs. A PR Renovate opens during a run gets its pending status from the `undated hold` workflow in its own repository (homelab, docker_containers), because Renovate can merge it later in the same run, after an automerge restarts the repository. The step uses the same app token as Renovate (*Commit statuses: write*).
 
 ### Configuration
 

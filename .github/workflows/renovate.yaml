@@ -69,8 +69,9 @@ jobs:
       # whether a PR may be automerged at all (majors, dates, databases...);
       # this only holds the ones that may. Renovate merges only when every check
       # is green, so this must run first: if it fails, the job stops before
-      # Renovate. Not prefixed renovate/: Renovate ignores its own successful
-      # renovate/ statuses.
+      # Renovate. PRs opened during this run are held by each repository's
+      # `undated hold` workflow. Not prefixed renovate/: Renovate ignores its
+      # own successful renovate/ statuses.
       - name: Set the 7-day status on undated PRs
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
