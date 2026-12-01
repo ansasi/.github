@@ -5,7 +5,6 @@
 | Workflow | Description |
 | -------- | ----------- |
 | Renovate | Automatically updates dependencies by creating pull requests |
-| undated hold | Reusable: holds new `undated` Renovate PRs until the Renovate run sets their 7-day wait |
 
 ## Renovate
 
@@ -46,40 +45,16 @@ Run the workflow from the Actions tab with these inputs:
 
 | Input               | Purpose                                                                         |
 | ------------------- | ------------------------------------------------------------------------------- |
-| Dry Run             | Log what Renovate would do without opening branches or pull requests, and what the 7-day step would set without setting it |
+| Dry Run             | Log what Renovate would do without opening branches or pull requests            |
 | Autodiscover Filter | Limit the run to matching repositories, e.g. `homelab` or `docker_*`            |
 | Log Level           | `debug` or `info`                                                               |
 | Repository cache    | `enabled`, `disabled`, or `reset` to discard the cache and rebuild it from zero |
 
 The repository cache is saved between runs with `actions/cache`, so Renovate only re-extracts dependencies from repositories that changed.
 
-### The 7-day wait for undated PRs
+### Undated PRs
 
-Images on GHCR, Quay and other registries (Helm charts stored as OCI images too) give Renovate no release date, so their PRs carry the `undated` label and the 7-day wait is counted from the PR instead. Before each Renovate run, the step *Set the 7-day status on undated PRs* sets a commit status, `undated-age`, on every open `undated` PR in every repository: `pending` until the newest commit on the PR's branch is 7 days old, then `success`.
-
-Renovate's own rules still decide whether a PR may be automerged at all: majors, 0.x minors, date versions, most database minors and any repository rule with `automerge: false` stay PRs for review. For the rest, Renovate merges only when every check is green, so they wait those 7 days ([Undated images](https://github.com/ansasi/renovate-config#undated-images)). On the PRs left for review, the status says when their week is up.
-
-If the step fails, the job stops before Renovate runs. The step uses the same app token as Renovate (*Commit statuses: write*).
-
-A PR Renovate opens during a run has no status yet, and Renovate can still merge it in the same run: after an automerge it restarts the repository (homelab #437). The reusable `undated hold` workflow closes that gap by setting `undated-age` to pending as soon as the PR opens. GitHub only runs workflows from the PR's own repository, so every repository with undated images needs this short caller (homelab and docker_containers have it):
-
-```yaml
-name: undated hold
-
-on:
-  pull_request:
-    types: [opened, synchronize, reopened, labeled]
-
-permissions: {}
-
-jobs:
-  hold:
-    if: startsWith(github.head_ref, 'renovate/')
-    permissions:
-      statuses: write
-      pull-requests: read
-    uses: ansasi/.github/.github/workflows/undated-hold.yaml@<commit on master>
-```
+Images on GHCR, Quay and other registries (Helm charts stored as OCI images too) give Renovate no release date. The shared preset labels their PRs `undated` and never automerges them: they are merged by hand ([Undated images](https://github.com/ansasi/renovate-config#undated-images)). A design that merged them 7 days after the PR, with a commit status set by this workflow, was built and then dropped on 2026-12-01; it is [written up in renovate-config](https://github.com/ansasi/renovate-config/blob/master/docs/undated-status-gate.md) in case it is needed again.
 
 ### Configuration
 
