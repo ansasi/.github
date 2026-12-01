@@ -78,7 +78,7 @@ jobs:
     permissions:
       statuses: write
       pull-requests: read
-    uses: ansasi/.github/.github/workflows/undated-hold.yaml@<commit> # master
+    uses: ansasi/.github/.github/workflows/undated-hold.yaml@<commit on master>
 ```
 
 ### Configuration
